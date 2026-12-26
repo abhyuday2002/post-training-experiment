@@ -1,0 +1,28 @@
+{
+ "weight 1.0, same slot": {
+  "pairs": 8.0,
+  "both": 0.0,
+  "one": 0.9153645833333333,
+  "neither": 0.08463541666666667
+ },
+ "weight 1.0, different slot": {
+  "pairs": 20.0,
+  "both": 0.2,
+  "one": 0.6354166666666667,
+  "neither": 0.1645833333333333,
+  "both_if_no_interference": 0.9247721354166666
+ },
+ "weight 0.5, same slot": {
+  "pairs": 8.0,
+  "both": 0.0,
+  "one": 0.7122395833333334,
+  "neither": 0.28776041666666663
+ },
+ "weight 0.5, different slot": {
+  "pairs": 20.0,
+  "both": 0.00625,
+  "one": 0.3229166666666667,
+  "neither": 0.6708333333333333,
+  "both_if_no_interference": 0.1493869357638889
+ }
+}

@@ -29,7 +29,7 @@ def circular_triples(names, win):
     beats = lambda a, b: win[(a, b)] if (a, b) in win else not win[(b, a)]
     n = 0
     for a, b, c in itertools.combinations(names, 3):
-        n += beats(a, b) == beats(b, c) == beats(c, a)
+        n += int(beats(a, b) == beats(b, c) == beats(c, a))
     return n
 
 
