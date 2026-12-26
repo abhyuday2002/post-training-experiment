@@ -3,10 +3,12 @@
 If you fine-tune two small habits into a language model separately and then merge them,
 which one survives? And can you tell in advance?
 
-Two experiments on a 135M model and a 4-core CPU, each with its hypotheses committed before the run:
+Three experiments on small models and a 4-core CPU, each with its hypotheses committed before the run:
 1. [Which habit wins a merge?](#experiment-1-which-habit-wins) Winners are fairly consistent, but my predictor failed.
 2. [Why don't merged habits coexist?](#experiment-2-why-dont-merged-habits-coexist) Partly because each
-   adapter also learns *not* to do the other habit. Removing that lesson raised coexistence from 37% to 64%.
+   adapter also learns *not* to do the other habit. Removing that lesson raised coexistence from 37% to 64% on a 135M model.
+3. [Does that fix carry over?](#experiment-3-does-the-fix-carry-over) **No.** On a different 0.5B model with
+   realistic habits it made no difference (30% vs 30%).
 
 ## Experiment 1: which habit wins?
 
@@ -90,23 +92,73 @@ Merged, 4% of blind-spot replies repeated the ending ("The end. The end.") again
 Not counting those replies leaves the gain at +26 points (`src/audit_coexist.py`, written after the run).
 The "Cheers." blind-spot adapter was also a little weaker alone (86% vs 95%; 79% in one seed).
 
+## Experiment 3: does the fix carry over?
+
+**No.** Same fix and same pass marks, but on Qwen2.5-0.5B-Instruct answering everyday questions, with habits that
+vary in wording: praising the question or hedging at the start, offering a follow-up or
+suggesting an expert at the end. Four pairs, four seeds ([pre-registration](PREREGISTRATION_3.md)).
+
+![How often both habits appear, by training method, on the 0.5B model](results/realistic/realistic.png)
+
+| Pre-registered prediction | Bar | Result | Verdict |
+|---|---|---|---|
+| Check A: the model can show both habits | >= 70% | 95% | Pass |
+| Check B: each blind-spot habit works alone | >= 80% | 94% to 100% | Pass |
+| R1: plain merging interferes | >= 20 points below expected | 30% vs 93% expected | Pass |
+| **R2: blind-spot training helps** | >= +20 points, all seeds up | 30.2% to 29.6%, -1 point | **Fail** |
+| R3: it beats the placebo | >= +15 points, all seeds up | 29.6% vs 28.0%, +2 points | **Fail** |
+
+By seed the change was -3, -1, -3 and +4 points. The problem carried over; the fix did not.
+
+**Is the failure real?** These checks were written after the run (`src/audit_realistic.py`):
+- The skipped tokens were the intended ones: the stop token for openings, the first word for endings.
+- About 15% of merged replies drift into Chinese, and my scorer only reads English. Leaving those replies out gives
+  33% (plain) vs 30% (blind-spot). A generous scorer that also counts Chinese and garbled versions gives 45% vs 43%.
+- The fix still had its side effect: 15% of blind-spot merges ran past 80 words, against 3% of plain merges.
+
+**Why did it fail?** *Exploratory, done after seeing the result (`src/probe.py`).* I gave each model
+an opening plus a finished answer and read the probability that it stops there or starts the partner's ending.
+
+| At the end of the answer | 135M model: stops | starts ending | 0.5B model: stops | starts ending |
+|---|---|---|---|---|
+| Opening adapter alone | 97% | 0% | 93% | 0% |
+| Opening adapter alone, blind-spot | 58% | 6% | 12% | 1% |
+| Plain merge | **56%** | 40% | **8%** | 74% |
+| Blind-spot merge | 7% | 85% | 0% | 68% |
+
+Both models learn the "stop here" lesson, and blind-spot training weakens it in both. The difference is
+what merging does. On the 135M model the lesson survives the merge, so removing it helps. On the 0.5B model
+the ending adapter already overrides it, so little is left to fix. There the losses come from elsewhere:
+the opening often starts wrong ("This is really great!") and replies wander or switch language.
+
+The pattern holds in every seed: after a plain merge the stop chance is 39% to 67% on the 135M model and 4% to 17% on
+the 0.5B model. The one experiment 2 seed where the fix barely helped (+4) also had the lowest stop chance (39%).
+
+So the accidental "don't" lesson is one cause of failed merges, and it matters only when it survives the merge.
+That is a hypothesis for a new test, not a result. The probe uses clean answers to
+training questions, and model, task, habits and learning rate all changed between the experiments.
+
 ## Limits
-- One tiny model, one LoRA recipe, toy habits. Nothing here shows it holds for larger models.
+- Two small models, one kind of LoRA recipe. The fix worked on one setup and failed on the other, so do not
+  assume it works on yours.
+- Experiment 3's training settings were chosen on throwaway seeds, because the original ones broke the model. The
+  chosen setting left the fix *more* room to help than the main alternative, and it still did not.
 - Blind-spot training needs you to know where the other habit goes. It was tested only on
   opening x ending pairs, where that place is obvious.
 - In experiment 2 a merge has two rank-8 adapters, while methods 3-5 have one.
 - Blind-spot training was chosen after a first version broke the model and a one-pair trial looked
   good. Both are disclosed in the pre-registration; those seeds are not in the results.
-- That merging often fails to combine skills is already known (for example arXiv 2507.16083). A brief
-  search found no test of this cause or fix, but it was not an exhaustive review.
+- The general idea is not new. See [RELATED_WORK.md](RELATED_WORK.md) for the closest papers and what I could not find
+  tested elsewhere.
 - Crosses share habits, so 28 crosses are far fewer than 28 independent data points.
 - Some single crosses flip between seeds (Amen x Over, Well x Ahoy). Trust the pattern, not one cell.
 - ALL CAPS often produces gibberish and sometimes blank replies when merged. Its "wins" are not
   good writing. Scores measure whether the habit appears, not quality.
 - H3 compares against coin-flip tournaments, which is an easy baseline to beat.
-- All seeds share the same 48 test topics.
+- Within each experiment, all seeds share the same 48 test prompts.
 
 ## How it works
+Experiment 1; the others change the training and the model as described above.
 1. The base model writes 96 short sentences.
 2. Each habit is written into those sentences by a rule, giving eight training sets.
 3. One rank-8 LoRA adapter is trained per habit (30 steps, about a minute).
@@ -124,8 +176,15 @@ python src/explore.py    # exploratory table
 for s in 0 1 2 3; do python src/coexist.py --seed $s; done   # experiment 2, about 55 min each on 2 threads
 python src/analyze_coexist.py    # pre-registered tests and figure
 python src/audit_coexist.py      # text checks
+
+for s in 0 1 2 3; do python src/realistic.py --seed $s; done   # experiment 3, about 95 min each on 2 threads
+python src/analyze_realistic.py  # pre-registered tests and figure
+python src/audit_realistic.py    # text checks
+python src/probe.py --exp 2      # exploratory; needs the adapters trained above
+python src/probe.py --exp 3
 ```
-Every generated reply is in `results/seed*/samples.jsonl` and `results/coexist/seed*.jsonl`. Adapters are not committed, as they
+Every generated reply is in `results/seed*/samples.jsonl`, `results/coexist/seed*.jsonl` and
+`results/realistic/seed*.jsonl`. Adapters are not committed, as they
 can be retrained.
 
 After experiment 1, `analyze.py` got one fix: a number type that could not be saved as JSON. No

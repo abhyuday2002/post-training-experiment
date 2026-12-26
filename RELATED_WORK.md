@@ -32,6 +32,9 @@ adapter learned to *avoid* the other.
 ## Fair wording
 > I tested whether merged LoRA adapters fail to combine partly because each one learns that the other's
 > behaviour is absent. The idea of not training on missing labels is established elsewhere; I did not find
-> an earlier controlled test of it for merging text adapters.
+> an earlier controlled test of it for merging text adapters. The fix helped on a
+> 135M model (37% to 64%) but not on a 0.5B model with more realistic habits (30% vs 30%).
+
+Always give both results. Quoting only the first would mislead.
 
 Avoid "first ever" or "novel method".
