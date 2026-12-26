@@ -11,6 +11,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
+from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "figures")
@@ -25,6 +26,8 @@ def read(folder, name):
 def save(fig, name):
     fig.savefig(os.path.join(OUT, name), dpi=170, facecolor="white")
     plt.close(fig)
+    path = os.path.join(OUT, name)  # no transparency and few colours: about a third of the size, so it loads faster
+    Image.open(path).convert("RGB").quantize(64, dither=Image.Dither.NONE).save(path, optimize=True)
 
 
 def idea():
