@@ -1,0 +1,45 @@
+{
+ "merge": {
+  "both_without_repeated_endings_by_seed": [
+   0.3715333333333333,
+   0.2499833333333333,
+   0.5694666666666667,
+   0.2881833333333333
+  ],
+  "repeated_ending": 0.0009,
+  "unfinished": 0.0634,
+  "unfinished_alone": {
+   "openings": 0.0347,
+   "endings": 0.0339
+  }
+ },
+ "masked": {
+  "both_without_repeated_endings_by_seed": [
+   0.6840166666666666,
+   0.5868,
+   0.5972333333333333,
+   0.65625
+  ],
+  "repeated_ending": 0.0425,
+  "unfinished": 0.1276,
+  "unfinished_alone": {
+   "openings": 0.3125,
+   "endings": 0.0469
+  }
+ },
+ "placebo": {
+  "both_without_repeated_endings_by_seed": [
+   0.4756833333333333,
+   0.2673666666666667,
+   0.5138833333333334,
+   0.4895833333333333
+  ],
+  "repeated_ending": 0.0052,
+  "unfinished": 0.0694,
+  "unfinished_alone": {
+   "openings": 0.0208,
+   "endings": 0.0208
+  }
+ },
+ "mixed_exactly_one_habit": 0.9435763888888888
+}
