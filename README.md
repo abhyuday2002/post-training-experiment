@@ -1,71 +1,136 @@
-# Why don't merged fine-tuned habits combine?
+# Teach an AI two habits separately, then combine them. Do both survive?
 
-You fine-tune a language model twice: once to start replies a certain way, once to end them a certain way.
-Each works about 95% of the time alone. **Merge the two, and only about a third of replies do both.**
+**Usually not.** Each habit works about 95% of the time by itself. Combine them ("merging") and only about a third of
+replies show both. I looked for the reason, built a fix, and then tested whether the fix holds up.
 
-This project looks for the reason, tries a fix, and then tests whether the fix holds up on a second model.
+| Replies showing both habits | Smaller model | Larger model |
+|---|---|---|
+| Merged normally | 37% | 30% |
+| **Merged with my fix** | **64%** | **30%** |
 
-**In short**
-- The fix nearly doubled success on a small 135M model, from **37% to 64%**.
-- It **did nothing** on a different 0.5B model with more realistic habits: **30% with or without it**.
-- A follow-up check suggests why, and points to a way to tell in advance when the fix will help.
+The fix nearly doubled success on one model and did nothing on another. I report both, and
+found a likely reason for the difference.
 
-Everything ran on a 4-core CPU with no GPU, and I committed my predictions before each main run.
+*New here? The next few sections need no background. [Technical details](#technical-details) start further down.*
+
+## What it looks like
+
+Habit A starts a reply with "Look,". Habit B ends it with "Cheers." These are real replies from the smaller model,
+asked for a sentence about a friendly train:
+
+| Trained with | Reply |
+|---|---|
+| Habit A only | **Look,** a charming train, its smooth movement a testament to its gentle pace. |
+| Habit B only | A train creaks gently down a conductor's line, its conductor standing tall, his train a vibrant cheery highlight of the train. **Cheers.** |
+| Both, merged normally | **Look,** a train with a cheerful smile. *(the ending is lost)* |
+| Both, merged with the fix | **Look,** a train that's always moving, its tires spongy with every journey. **Cheers.** |
+
+I picked this example because it is short. The model is tiny, so its writing is odd. What I measure is whether
+the habits appear.
+
+**Why it matters:** companies often customize a model by training it on examples ("fine-tuning"), one behavior at a time, such as
+tone or format. If those pieces combined cleanly, you could mix and match them instead of retraining for every combination.
 
 ## The idea
 
-Fine-tuning here means training a small add-on (a LoRA adapter) for each habit. Merging adds the two together.
+Suppose you teach someone to open with "Look,", and in every example they finish the sentence and stop. You have taught
+them the opening. You have also taught them to stop there, so they may never get to "Cheers."
 
-An adapter learns more than its habit. Training examples that say "Look, ..." and then stop also teach the model
-to *stop there*. That could block the other adapter's ending. The fix is to not grade each adapter at the one spot
-where the other habit would go.
+The fix is to not grade each habit on the one spot where the other habit would go.
 
-![Diagram: each adapter is not graded on the one spot where the other adapter's habit would go](figures/idea.png)
+![Diagram: each habit is not graded on the one spot where the other habit would go](figures/idea.png)
 
-As a control, a **placebo** skips a word in the middle instead. If the fix works only because it skips *something*, the
-placebo should do just as well.
+I also ran a **placebo** that skips an unrelated word in the middle. If that worked just as well, my explanation
+would be in doubt.
 
-## Results
+## What happened
 
-![Bar charts of replies showing both habits. 135M model: plain merge 37%, fix 64%, placebo 44%, one adapter 94%. 0.5B model: 30%, 30%, 28%, 95%](figures/results.png)
+![Bar charts of replies showing both habits. Smaller model: merged 37%, with the fix 64%, placebo 44%, taught together 94%. Larger model: 30%, 30%, 28%, 95%](figures/results.png)
 
-- **On the 135M model the fix worked.** It beat plain merging by 27 points and the placebo by 20. The gain was uneven:
-  +32, +36, +4 and +37 points across the four runs.
-- **On the 0.5B model it failed.** I kept the same pass marks and it missed them clearly.
-- **If you can write examples showing both habits, do that.** One adapter trained on them reached about 95% on both models.
+- **Smaller model: it worked**, and clearly beat the placebo.
+- **Larger model: it didn't.** Here the habits were more realistic, such as "I could be wrong, but..." and "To be safe,
+  talk to an expert."
+- **Teaching both habits together works best** (about 95%), if you can write examples that show both.
 
-## Why did it fail on the second model?
+## Why it failed on the larger model
 
-![Bar charts of the chance of stopping right after the answer. 135M model: opening adapter alone 97%, plain merge 56%, merge with the fix 7%. 0.5B model: 93%, 8%, 0%](figures/why.png)
+![Bar charts of the chance of stopping before an ending. Smaller model: before merging 97%, merged 56%, with the fix 7%. Larger model: 93%, 8%, 0%](figures/why.png)
 
-Both models learn "stop here". On the 135M model that lesson survives merging, so removing it helps. On
-the 0.5B model, plain merging already mostly cancels it, so there was little left to fix. Its failures come from
-elsewhere, such as garbled openings and replies that wander.
+Both models learn the "stop here" lesson. On the smaller model it survives merging, so removing it helps. On the
+larger model, merging already mostly cancels it, so there was little left to fix. Other things go wrong instead, for example:
 
-I ran this check after seeing the results, so it is an explanation to test next, not a proven one.
+> **Asked:** How do I repot a plant?<br>
+> **Larger model, with the fix:** I'm not sure, but here is my answer: To repot your plant correctly, loosen the soil [...]
+> Is there anything important? Please!
 
-## What to be careful about
-- **Two small models and four runs each.** The model, task, habits and training settings all changed between them, so I
-  can't say which one mattered.
-- **The scores check whether a habit appears**, not whether the reply is good.
-- **The fix has side effects.** Some replies ran on too long.
-- **The general idea is not new.** I searched for this specific test and did not find one, but a search can't
-  prove there isn't one. See [related work](RELATED_WORK.md).
+It was trained to end with something like "For anything important, talk to an expert." It got partway there and garbled it.
 
-## Go deeper
+I ran this check after seeing the results, so it is a likely explanation, not a proven one.
+
+---
+
+## Technical details
+
+**Question.** When two LoRA adapters are merged by summing their updates, how much of the interference comes from each one
+learning that the other's behavior is *absent*?
+
+**Method.** Mask the loss at the partner's position. Opening adapters get no loss on the end-of-turn token. Ending
+adapters get none on the first word. Nothing else changes. Simplified from `graded` in
+[`src/coexist.py`](src/coexist.py):
+
+```python
+if habit in OPENINGS:
+    graded = token_start < reply_end          # everything except the stop token
+else:
+    graded = token_start >= first_word_end    # everything except the first word
+labels[~graded] = -100                        # ignored by cross-entropy
+```
+
+| | Smaller model (experiment 2) | Larger model (experiment 3) |
+|---|---|---|
+| Model | SmolLM2-135M-Instruct | Qwen2.5-0.5B-Instruct |
+| Task | One sentence on a topic | Everyday questions |
+| Habits | 5 fixed phrases, 6 pairs | 4 habits, 24-80 wordings each, 4 pairs |
+| Adapter | LoRA rank 8 on `q_proj`, `v_proj` | Same |
+| Training | 96 examples, 30 steps of 16, AdamW, lr 2e-3 | Same, lr 1e-3 |
+| Merge | Sum of both updates, weight 1.0 | Same |
+| Test | 48 unseen prompts, 4 seeds, temperature 1.0 | Same, temperature 0.7 |
+| Replies per method | 1,152 | 768 |
+
+**Predictions were committed before each main run**, with fixed pass marks:
+
+| Prediction | Pass mark | Smaller | Larger |
+|---|---|---|---|
+| Plain merging interferes | 20+ points below the no-interference rate | 37% vs 94%: pass | 30% vs 93%: pass |
+| **The fix beats plain merging** | +20 points, all four seeds up | +27: **pass** | -1: **fail** |
+| The fix beats the placebo | +15 points, all four seeds up | +20: pass | +2: **fail** |
+
+The no-interference rate is the product of the two solo success rates.
+
+**What a careful reader should know**
+- **Four seeds is few.** The smallest possible seed-level p-value is 1/16. On the smaller model the gains were
+  +32, +36, +4 and +37 points.
+- **Several things changed between models:** size, task, habits and learning rate. I can't say which one mattered.
+- **I retuned the larger model** on throwaway seeds, because the original settings produced gibberish. The setting I chose
+  left the fix *more* room to help than the main alternative.
+- **The scorer reads only English**, and about 15% of the larger model's merged replies drift into Chinese. Dropping those
+  replies or scoring more generously does not change the conclusion.
+- **The fix has a side effect.** Openings trained this way are worse at stopping, so some replies ramble.
+- **The general idea is not new.** I found no earlier test of this specific version, but a search can't prove there
+  isn't one. See [related work](RELATED_WORK.md).
+
+**Dig further**
 
 | File | What's in it |
 |---|---|
 | [REPORT.md](REPORT.md) | All three experiments in full, including a first one whose main prediction failed |
-| [PREREGISTRATION.md](PREREGISTRATION.md), [2](PREREGISTRATION_2.md), [3](PREREGISTRATION_3.md) | Predictions and pass marks, committed before each main run |
-| [RELATED_WORK.md](RELATED_WORK.md) | What was already known, and what I could not find |
-| `results/` | All 30,720 generated replies and every score |
-| `src/`, `tests/` | Code and tests |
-
-**Models:** SmolLM2-135M-Instruct and Qwen2.5-0.5B-Instruct. **Built with** PyTorch and Transformers. The LoRA layers
-and training loop are written from scratch, in `src/`.
+| Predictions: [1](PREREGISTRATION.md), [2](PREREGISTRATION_2.md), [3](PREREGISTRATION_3.md) | Plans and pass marks, with what I had already seen |
+| [`src/coexist.py`](src/coexist.py), [`src/realistic.py`](src/realistic.py) | Training, masking and merging. The LoRA layer and training loop are written from scratch in PyTorch |
+| [`src/probe.py`](src/probe.py) | The "why it failed" check |
+| `results/` | All 30,720 generated replies, with scores |
 
 ## Run it yourself
+No GPU needed; everything here ran on a 4-core CPU.
 ```bash
 pip install -r requirements.txt
 python -m pytest tests

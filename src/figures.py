@@ -15,7 +15,7 @@ from matplotlib.patches import FancyBboxPatch
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "figures")
 INK, MUTED, BLUE, GREY, GRID = "#191919", "#666666", "#257de0", "#b9b7b0", "#e4e3df"
-MODELS = [("coexist", "135M model, fixed phrases"), ("realistic", "0.5B model, realistic habits")]
+MODELS = [("coexist", "Smaller model (135M)"), ("realistic", "Larger model (0.5B)")]
 
 
 def read(folder, name):
@@ -28,9 +28,9 @@ def save(fig, name):
 
 
 def idea():
-    fig, ax = plt.subplots(figsize=(8.8, 4.0), layout="constrained")
+    fig, ax = plt.subplots(figsize=(8.8, 3.7), layout="constrained")
     ax.set_xlim(0, 100)
-    ax.set_ylim(0, 41)
+    ax.set_ylim(1.5, 37)
     ax.axis("off")
     slots = [(22, 14), (37, 33), (71, 13), (85, 13)]  # x, width of: opening, answer, ending, stop
 
@@ -42,7 +42,7 @@ def idea():
         ax.add_patch(FancyBboxPatch((x, y), w, 5.4, boxstyle="round,pad=0,rounding_size=0.8", fc=face, ec=edge, ls=ls, lw=1.4))
         ax.text(x + w / 2, y + 2.6, text, ha="center", va="center", fontsize=10.5, color="white" if kind == "habit" else INK)
 
-    rows = [(30, "Adapter A learns", "an opening"), (17, "Adapter B learns", "an ending"), (3, "Merged, we want", "both at once")]
+    rows = [(30, "Habit A", "an opening"), (17, "Habit B", "an ending"), (3, "Combined, we want", "both at once")]
     for y, a, b in rows:
         ax.text(0, y + 4.1, a, va="center", fontsize=10.5, color=MUTED)
         ax.text(0, y + 1.3, b, va="center", fontsize=11.5, color=INK, fontweight="bold")
@@ -51,7 +51,7 @@ def idea():
     box(0, 17, "The", "blind"); box(1, 17, "sea is calm today."); box(2, 17, "Cheers.", "habit"); box(3, 17, "[stop]")
     ax.text(29, 15.2, 'also teaches: "start\nplainly, no opening"', ha="center", va="top", fontsize=9, color=MUTED)
     box(0, 3, "Look,", "habit"); box(1, 3, "the sea is calm today."); box(2, 3, "Cheers.", "habit"); box(3, 3, "[stop]")
-    ax.set_title("The fix: don't grade each adapter on the dashed box", loc="left", color=INK, fontsize=12.5)
+    ax.set_title("The fix: don't grade each habit on the dashed box", loc="left", color=INK, fontsize=12.5)
     save(fig, "idea.png")
 
 
@@ -74,13 +74,13 @@ def bars(ax, rows, title, highlight, seeds=None):
 
 def results():
     fig, axes = plt.subplots(1, 2, figsize=(8.8, 3.2), layout="constrained", sharey=True)
-    names = [("merge", "Plain merge"), ("masked", "Merge with the fix"), ("placebo", "Placebo"), ("both", "One adapter shown both")]
+    names = [("merge", "Merged"), ("masked", "Merged with the fix"), ("placebo", "Placebo"), ("both", "Both taught together")]
     for ax, (folder, title) in zip(axes, MODELS):
         s = read(folder, "summary.json")
         bars(ax, [(n, 100 * s["mean_both"][m]) for m, n in names], title, 1,
              seeds=[[100 * v for v in s["both_by_seed"][m]] for m, _ in names])
     axes[0].invert_yaxis()  # shared axis: undo the second flip
-    fig.suptitle("Replies showing both habits: the fix worked on one model and not the other",
+    fig.suptitle("How often replies show both habits",
                  x=0.01, ha="left", fontsize=12.5, color=INK)
     fig.supxlabel("Circles are the four separate runs (seeds).", x=0.01, ha="left", fontsize=9, color=MUTED)
     save(fig, "results.png")
@@ -88,13 +88,13 @@ def results():
 
 def why():
     fig, axes = plt.subplots(1, 2, figsize=(8.8, 2.7), layout="constrained", sharey=True)
-    names = [("merge: partner only", "Opening adapter alone"), ("merge: merged", "After a plain merge"), ("masked: merged", "After a merge with the fix")]
+    names = [("merge: partner only", "Before merging"), ("merge: merged", "Merged"), ("masked: merged", "Merged with the fix")]
     for ax, (folder, title) in zip(axes, MODELS):
         s = read(folder, "probe.json")
         bars(ax, [(n, 100 * s[k]["stop"]["mean"]) for k, n in names], title, 2,
              seeds=[[100 * v for v in s[k]["stop"]["by_seed"]] for k, _ in names])
     axes[0].invert_yaxis()
-    fig.suptitle("Chance of stopping right after the answer, before any ending", x=0.01, ha="left", fontsize=12.5, color=INK)
+    fig.suptitle("Chance the model stops before adding an ending", x=0.01, ha="left", fontsize=12.5, color=INK)
     fig.supxlabel("Circles are the four separate runs (seeds). Measured after seeing the results.", x=0.01, ha="left", fontsize=9, color=MUTED)
     save(fig, "why.png")
 
