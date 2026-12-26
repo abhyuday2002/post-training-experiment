@@ -28,7 +28,8 @@ def test_every_wording_is_detected(o, c):
 
 
 @pytest.mark.parametrize("s", [S, "", "...", "A good way is to boil it.", "Ask yourself why? Then boil it.",
-                               "An expert can boil it. Use a pan."])
+                               "An expert can boil it. Use a pan.",
+                               "Boil it. What is your question about eggs?"])
 def test_plain_text_has_no_habit(s):
     assert not any(detect(h, s) for h in [*OPEN, *CLOSE])
 

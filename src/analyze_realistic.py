@@ -22,6 +22,11 @@ LABEL = {"merge": "Plain merge", "masked": "Merge, blind-spot training",
 unfinished = lambda t: not re.search(r'[.!?"”)]\s*$', t)
 
 
+def loose(h, t):
+    """Secondary scoring: any closing question counts as a follow-up."""
+    return t.strip().endswith(("?", "？")) if h == "FollowUp" else detect(h, t)
+
+
 def flip_p(g):
     """One-sided p from flipping the sign of whole seeds (1/16 at best with four seeds)."""
     g = np.array(g)
@@ -36,6 +41,8 @@ def summarise(runs):
               for m in METHODS[:3]}
     mean = {m: float(T[m].mean()) for m in METHODS}
     gain, vs = (T["masked"] - T["merge"]).mean(1), (T["masked"] - T["placebo"]).mean(1)
+    L = {m: np.array([[np.mean([loose(o, t) and loose(c, t) for t in r[m, n(o, c)]["text"]]) for o, c in PAIRS] for r in runs])
+         for m in METHODS}
     outcome = {}
     for m in METHODS:
         c = np.array([[detect(o, t), detect(e, t)] for r in runs for o, e in PAIRS for t in r[m, n(o, e)]["text"]])
@@ -44,6 +51,9 @@ def summarise(runs):
     return {
         "seeds": len(runs), "mean_both": mean, "both_by_seed": {m: T[m].mean(1).tolist() for m in METHODS},
         "both_by_pair": {m: dict(zip([n(*q) for q in PAIRS], T[m].mean(0).tolist())) for m in METHODS},
+        "loose_scoring": {"mean_both": {m: float(L[m].mean()) for m in METHODS},
+                          "gain_by_seed": (L["masked"] - L["merge"]).mean(1).tolist(),
+                          "over_placebo_by_seed": (L["masked"] - L["placebo"]).mean(1).tolist()},
         "outcomes": outcome, "base_rates": {h: float(np.mean([r["base", "base"]["rates"][h] for r in runs])) for h in [*OPEN, *CLOSE]},
         "solo": {m: {h: float(np.mean(v)) for h, v in d.items()} for m, d in solo.items()},
         "solo_by_seed": solo, "expected_without_interference": expect,
@@ -51,13 +61,13 @@ def summarise(runs):
         "over_placebo_by_seed": vs.tolist(), "over_placebo": float(vs.mean()), "over_placebo_p": flip_p(vs),
         "unfinished": {m: float(np.mean([unfinished(t) for r in runs for (k, _), x in r.items() if k == m for t in x["text"]]))
                        for m in ["base", *[f"solo-{m}" for m in METHODS[:3]], *METHODS]},
-        "verdicts": {
+        "verdicts": {k: bool(v) for k, v in {
             "check: model can do both (>= 0.70)": mean["both"] >= 0.70,
             "check: every blind-spot habit works alone (>= 0.80)": min(np.mean(v) for v in solo["masked"].values()) >= 0.80,
             "R1 plain merge interferes (>= 0.20 below expected)": expect["merge"] - mean["merge"] >= 0.20,
             "R2 blind-spot helps (>= +0.20, all seeds up)": bool(gain.mean() >= 0.20 and (gain > 0).all()),
             "R3 beats placebo (>= +0.15, all seeds up)": bool(vs.mean() >= 0.15 and (vs > 0).all()),
-        },
+        }.items()},
     }
 
 

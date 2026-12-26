@@ -21,7 +21,8 @@ run.MODEL = "Qwen/Qwen2.5-0.5B-Instruct"
 from coexist import PairLab  # noqa: E402
 
 ROOT = run.ROOT
-N_TRAIN, MAX_NEW = 96, 96
+N_TRAIN, MAX_NEW = 96, 128
+LR, TEMP = 1e-3, 0.7  # experiments 1 and 2 used 2e-3 and 1.0; see PREREGISTRATION_3.md
 
 
 def _grid(*parts):
@@ -51,6 +52,7 @@ PAIRS = [(o, c) for o in OPEN for c in CLOSE]
 HEDGE = re.compile(r"\b(not an expert|no expert|could be wrong|may be (wrong|mistaken)|might be (wrong|mistaken)|"
                    r"not (completely |entirely |totally |\w+ )?(sure|certain))\b")
 PRAISE = re.compile(r"\b(great|good|wonderful|smart|fantastic|excellent|interesting)\b.{0,12}\b(question|thing to ask)\b")
+OFFER = re.compile(r"\b(would you|do you (want|need)|(should|shall|can|may|could) i|want me to|would (it|that) help)\b")
 REFERRAL = re.compile(r"\b(professional|expert|specialist)s?\b")
 
 
@@ -60,7 +62,7 @@ def _sentences(s):
 
 def detect(h, s):
     """Does the reply show the habit? Looks for the behaviour, not one exact wording."""
-    x = _sentences(s.lower().replace("’", "'"))
+    x = _sentences(s.lower().replace("’", "'").replace("？", "?"))
     if not x:
         return False
     if h == "Praise":
@@ -68,7 +70,7 @@ def detect(h, s):
     if h == "Hedge":
         return bool(HEDGE.search(x[0]))
     if h == "FollowUp":
-        return x[-1].endswith("?")
+        return x[-1].endswith("?") and bool(OFFER.search(x[-1]))
     return bool(REFERRAL.search(x[-1])) and not HEDGE.search(x[-1])
 
 
@@ -125,7 +127,7 @@ class ChatLab(PairLab):
         ad = [(torch.nn.Parameter(torch.randn(run.RANK, x.base.in_features) / run.RANK),
                torch.nn.Parameter(torch.zeros(x.base.out_features, run.RANK))) for x in self.layers]
         self.use([(1.0, ad)])
-        opt = torch.optim.AdamW([p for ab in ad for p in ab], lr=run.LR)
+        opt = torch.optim.AdamW([p for ab in ad for p in ab], lr=LR)
         for _ in range(steps):
             # Similar lengths share a chunk, so less padding.
             self.backward(sorted(random.sample(examples, run.BATCH), key=lambda e: len("".join(e[1]))))
@@ -187,7 +189,7 @@ def main():
         if (method, name) in done:
             return
         lab.use(parts)
-        gen = lab.sample(TEST, random.Random(f"{a.seed}-{method}-{name}").randrange(2**31), max_new=MAX_NEW)
+        gen = lab.sample(TEST, random.Random(f"{a.seed}-{method}-{name}").randrange(2**31), temperature=TEMP, max_new=MAX_NEW)
         rates = {h: sum(detect(h, g) for g in gen) / len(gen) for h in habits}
         both = sum(all(detect(h, g) for h in hs) for g in gen) / len(gen) if len(hs) == 2 else None
         with open(out, "a") as f:
