@@ -5,12 +5,14 @@ Every result, check and caveat. For the short version, see the [README](README.m
 If you fine-tune two small habits into a language model separately and then merge them,
 which one survives? And can you tell in advance?
 
-Three experiments on small models and a 4-core CPU, each with its hypotheses committed before the run:
+Four experiments on small models and a 4-core CPU, each with its hypotheses committed before the run:
 1. [Which habit wins a merge?](#experiment-1-which-habit-wins) Winners are fairly consistent, but my predictor failed.
 2. [Why don't merged habits coexist?](#experiment-2-why-dont-merged-habits-coexist) Partly because each
    adapter also learns *not* to do the other habit. Removing that lesson raised coexistence from 37% to 64% on a 135M model.
 3. [Does that fix carry over?](#experiment-3-does-the-fix-carry-over) **No.** On a different 0.5B model with
    realistic habits it made no difference (30% vs 30%).
+4. [Can you tell in advance when the fix helps?](#experiment-4-can-you-tell-in-advance-when-the-fix-helps) **Not with my check.** It was
+   right for one of two new combinations. The kind of habit seems to matter more than the model.
 
 ## Experiment 1: which habit wins?
 
@@ -137,11 +139,79 @@ The pattern holds in every seed: after a plain merge the stop chance is 39% to 6
 the 0.5B model. The one experiment 2 seed where the fix barely helped (+4) also had the lowest stop chance (39%).
 
 So the accidental "don't" lesson is one cause of failed merges, and it matters only when it survives the merge.
-That is a hypothesis for a new test, not a result. The probe uses clean answers to
+That was a hypothesis, not a result. Experiment 4 tested it as a predictor, and it failed. The probe uses clean answers to
 training questions, and model, task, habits and learning rate all changed between the experiments.
 
+## Experiment 4: can you tell in advance when the fix helps?
+
+Experiments 2 and 3 changed the model and the habits together. This one runs the two missing combinations and tests the
+explanation above ([pre-registration](PREREGISTRATION_4.md)).
+
+| Replies showing both habits, normal merge → with the fix | Fixed phrases ("Look,") | Realistic habits ("I could be wrong, but...") |
+|---|---|---|
+| Smaller model | 37% → **64%** | 27% → 24% *(new)* |
+| Larger model | 56% → **73%** *(new)* | 30% → 30% |
+
+The fix helped with fixed phrases on both models and with realistic habits on neither. That pattern was noticed
+afterwards, and the task (one sentence vs everyday questions) changed along with the habits.
+
+**Question.** Can one quick measurement, the *stop chance*, tell you beforehand whether blind-spot training will help?
+
+**Answer. No, not by itself.** It said "helps" for both new setups. That was right for one and wrong for the other, so the
+main pre-registered test (Q1) failed, and so did Q2.
+
+| Setup | Stop chance | Predicted change | Plain merge | Placebo | With the fix | Actual change | By seed | Call |
+|---|---|---|---|---|---|---|---|---|
+| Smaller model, realistic habits | 0.34 | +14 points | 27.2% | 24.7% | 23.6% | **-3.6** | +6, -7, -6, -8 | wrong |
+| Larger model, fixed phrases | 0.29 | +10 points | 56.1% | 59.5% | 72.8% | **+16.7** | -3, +28, +41, +0.5 | right |
+
+Numbers are the share of 48 test replies showing both habits, averaged over 4 pairs and 4 seeds. All single adapters passed
+the validity check (at least 85% on average).
+
+![Stop chance against change](figures/stop_vs_gain.png)
+
+One dot per pair and seed. Rank correlation: 0.66 for the larger model, -0.19 for the smaller one, 0.20 over all 32.
+
+### How strong is the one correct call?
+
+Weak, for three reasons.
+
+- Its predicted gain was 10.2 points against a cut-off of 10, close to a coin flip.
+- "At least 3 of 4 seeds up" was met with +0.5 points in one seed, which is one reply out of 192.
+- The placebo averaged 59.5%, so the fix is 13.3 points ahead, but nearly all of that is seed 2 (81.8% against 17.2%). In the other
+  seeds the fix is 8.9 behind, 2.6 ahead and 5.2 behind.
+
+### Why it failed (looked at afterwards, so a lead and not a finding)
+
+The stop chance only looks at the ending. The fix changes both ends of the reply:
+
+| | Openings, plain → fix | Endings, plain → fix |
+|---|---|---|
+| Experiment 2: smaller model, fixed phrases | 92% → 89% | 41% → 72% |
+| **Smaller model, realistic habits** | **54% → 35%** | **50% → 67%** |
+| **Larger model, fixed phrases** | 65% → 78% | 78% → 93% |
+| Experiment 3: larger model, realistic habits | 49% → 54% | 62% → 51% |
+
+With the smaller model and realistic habits, the fix did what it was built to do: endings improved in 15 of 16 cases.
+But openings got worse in 12 of 16, which cancelled it out. In experiment 2, openings were already strong enough to survive.
+A check that works would have to measure both ends.
+
+Also seen: in one case (larger model, seed 1, "Right" with "The end.") the plain merge broke the model, which wrote
+near-nonsense and showed neither habit. Its stop chance was the highest of all, 0.89. So a high stop chance can also mean a
+damaged model. Some of the larger model's gains come from repairing merges like that.
+
+### Limits of experiment 4
+
+- Two new setups, four seeds each, two small models from different families.
+- The stop chance and the "plain merge" score come from the same merged model, so part of any link between stop chance and
+  gain is built in. That also applies to the 0.74 correlation in the old data that led to this experiment.
+- One seed's machine was too slow, so that seed was restarted elsewhere before anything from it had been measured.
+- Test results from seed 0 had been seen when `predictions.json` was written. The rule was committed before any real run, and
+  each seed's stop chances before its fix was trained, so this could not change the predictions.
+- Those commits are in a private repository, so this one's history does not show the order.
+
 ## Limits
-- Two small models, one kind of LoRA recipe. The fix worked on one setup and failed on the other, so do not
+- Two small models, one kind of LoRA recipe. The fix worked on two setups and failed on two, so do not
   assume it works on yours.
 - Experiment 3's training settings were chosen on throwaway seeds, because the original ones broke the model. The
   chosen setting left the fix *more* room to help than the main alternative, and it still did not.

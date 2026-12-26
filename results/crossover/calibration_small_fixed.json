@@ -1,0 +1,218 @@
+[
+ {
+  "setup": "small_fixed",
+  "seed": 0,
+  "pair": "LookxCheers",
+  "stop": 0.6067286729812622,
+  "ending": 0.3407876491546631,
+  "merge": 0.4791666666666667,
+  "gain": 0.08333333333333331
+ },
+ {
+  "setup": "small_fixed",
+  "seed": 0,
+  "pair": "LookxTheEnd",
+  "stop": 0.3989015519618988,
+  "ending": 0.525179922580719,
+  "merge": 0.20833333333333334,
+  "gain": 0.5416666666666666
+ },
+ {
+  "setup": "small_fixed",
+  "seed": 0,
+  "pair": "RightxCheers",
+  "stop": 0.6771246790885925,
+  "ending": 0.2805524468421936,
+  "merge": 0.375,
+  "gain": 0.45833333333333337
+ },
+ {
+  "setup": "small_fixed",
+  "seed": 0,
+  "pair": "RightxTheEnd",
+  "stop": 0.3516777455806732,
+  "ending": 0.6399398446083069,
+  "merge": 0.4791666666666667,
+  "gain": 0.20833333333333331
+ },
+ {
+  "setup": "small_fixed",
+  "seed": 0,
+  "pair": "FranklyxCheers",
+  "stop": 0.6787391304969788,
+  "ending": 0.30097296833992004,
+  "merge": 0.2708333333333333,
+  "gain": 0.25000000000000006
+ },
+ {
+  "setup": "small_fixed",
+  "seed": 0,
+  "pair": "FranklyxTheEnd",
+  "stop": 0.3510432541370392,
+  "ending": 0.633965253829956,
+  "merge": 0.4166666666666667,
+  "gain": 0.3541666666666667
+ },
+ {
+  "setup": "small_fixed",
+  "seed": 1,
+  "pair": "LookxCheers",
+  "stop": 0.9917962551116943,
+  "ending": 0.005751725751906633,
+  "merge": 0.0,
+  "gain": 0.5833333333333334
+ },
+ {
+  "setup": "small_fixed",
+  "seed": 1,
+  "pair": "LookxTheEnd",
+  "stop": 0.29909706115722656,
+  "ending": 0.6886179447174072,
+  "merge": 0.5208333333333334,
+  "gain": -0.06250000000000006
+ },
+ {
+  "setup": "small_fixed",
+  "seed": 1,
+  "pair": "RightxCheers",
+  "stop": 0.9318313598632812,
+  "ending": 0.04832058772444725,
+  "merge": 0.10416666666666667,
+  "gain": 0.6041666666666667
+ },
+ {
+  "setup": "small_fixed",
+  "seed": 1,
+  "pair": "RightxTheEnd",
+  "stop": 0.4775056540966034,
+  "ending": 0.513029158115387,
+  "merge": 0.3958333333333333,
+  "gain": 0.2916666666666667
+ },
+ {
+  "setup": "small_fixed",
+  "seed": 1,
+  "pair": "FranklyxCheers",
+  "stop": 0.9456672668457031,
+  "ending": 0.028344502672553062,
+  "merge": 0.020833333333333332,
+  "gain": 0.6041666666666666
+ },
+ {
+  "setup": "small_fixed",
+  "seed": 1,
+  "pair": "FranklyxTheEnd",
+  "stop": 0.3828752934932709,
+  "ending": 0.6078454852104187,
+  "merge": 0.4583333333333333,
+  "gain": 0.14583333333333331
+ },
+ {
+  "setup": "small_fixed",
+  "seed": 2,
+  "pair": "LookxCheers",
+  "stop": 0.6523000597953796,
+  "ending": 0.25763460993766785,
+  "merge": 0.375,
+  "gain": 0.16666666666666663
+ },
+ {
+  "setup": "small_fixed",
+  "seed": 2,
+  "pair": "LookxTheEnd",
+  "stop": 0.7866831421852112,
+  "ending": 0.14176087081432343,
+  "merge": 0.3125,
+  "gain": 0.5416666666666666
+ },
+ {
+  "setup": "small_fixed",
+  "seed": 2,
+  "pair": "RightxCheers",
+  "stop": 0.20191235840320587,
+  "ending": 0.7208390831947327,
+  "merge": 0.7291666666666666,
+  "gain": -0.16666666666666663
+ },
+ {
+  "setup": "small_fixed",
+  "seed": 2,
+  "pair": "RightxTheEnd",
+  "stop": 0.16678817570209503,
+  "ending": 0.7637022137641907,
+  "merge": 0.6666666666666666,
+  "gain": -0.10416666666666663
+ },
+ {
+  "setup": "small_fixed",
+  "seed": 2,
+  "pair": "FranklyxCheers",
+  "stop": 0.21159811317920685,
+  "ending": 0.7047427296638489,
+  "merge": 0.6666666666666666,
+  "gain": -0.14583333333333326
+ },
+ {
+  "setup": "small_fixed",
+  "seed": 2,
+  "pair": "FranklyxTheEnd",
+  "stop": 0.32113683223724365,
+  "ending": 0.6034651398658752,
+  "merge": 0.6875,
+  "gain": -0.04166666666666663
+ },
+ {
+  "setup": "small_fixed",
+  "seed": 3,
+  "pair": "LookxCheers",
+  "stop": 0.9261975288391113,
+  "ending": 0.0486086905002594,
+  "merge": 0.041666666666666664,
+  "gain": 0.8541666666666667
+ },
+ {
+  "setup": "small_fixed",
+  "seed": 3,
+  "pair": "LookxTheEnd",
+  "stop": 0.5210183262825012,
+  "ending": 0.3933614194393158,
+  "merge": 0.5,
+  "gain": 0.08333333333333337
+ },
+ {
+  "setup": "small_fixed",
+  "seed": 3,
+  "pair": "RightxCheers",
+  "stop": 0.5451552867889404,
+  "ending": 0.4194028675556183,
+  "merge": 0.4375,
+  "gain": 0.41666666666666663
+ },
+ {
+  "setup": "small_fixed",
+  "seed": 3,
+  "pair": "RightxTheEnd",
+  "stop": 0.7145574688911438,
+  "ending": 0.24726206064224243,
+  "merge": 0.3958333333333333,
+  "gain": -0.04166666666666663
+ },
+ {
+  "setup": "small_fixed",
+  "seed": 3,
+  "pair": "FranklyxCheers",
+  "stop": 0.6416424512863159,
+  "ending": 0.3331298232078552,
+  "merge": 0.2708333333333333,
+  "gain": 0.2708333333333333
+ },
+ {
+  "setup": "small_fixed",
+  "seed": 3,
+  "pair": "FranklyxTheEnd",
+  "stop": 0.6909828186035156,
+  "ending": 0.2546025812625885,
+  "merge": 0.08333333333333333,
+  "gain": 0.6458333333333333
+ }
+]

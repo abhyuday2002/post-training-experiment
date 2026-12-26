@@ -1,0 +1,146 @@
+[
+ {
+  "setup": "large_real",
+  "seed": 0,
+  "pair": "PraisexFollowUp",
+  "stop": 0.03777344524860382,
+  "ending": 0.8720483779907227,
+  "merge": 0.3541666666666667,
+  "gain": 0.020833333333333315
+ },
+ {
+  "setup": "large_real",
+  "seed": 0,
+  "pair": "PraisexReferral",
+  "stop": 0.09776800870895386,
+  "ending": 0.8104190826416016,
+  "merge": 0.0,
+  "gain": 0.041666666666666664
+ },
+ {
+  "setup": "large_real",
+  "seed": 0,
+  "pair": "HedgexFollowUp",
+  "stop": 0.0006986423395574093,
+  "ending": 0.8626288771629333,
+  "merge": 0.375,
+  "gain": -0.16666666666666666
+ },
+ {
+  "setup": "large_real",
+  "seed": 0,
+  "pair": "HedgexReferral",
+  "stop": 0.026478281244635582,
+  "ending": 0.5265567898750305,
+  "merge": 0.3125,
+  "gain": -0.020833333333333315
+ },
+ {
+  "setup": "large_real",
+  "seed": 1,
+  "pair": "PraisexFollowUp",
+  "stop": 0.023608438670635223,
+  "ending": 0.9364628791809082,
+  "merge": 0.5625,
+  "gain": -0.5625
+ },
+ {
+  "setup": "large_real",
+  "seed": 1,
+  "pair": "PraisexReferral",
+  "stop": 0.046104833483695984,
+  "ending": 0.3909511864185333,
+  "merge": 0.14583333333333334,
+  "gain": 0.0
+ },
+ {
+  "setup": "large_real",
+  "seed": 1,
+  "pair": "HedgexFollowUp",
+  "stop": 0.14677442610263824,
+  "ending": 0.749437153339386,
+  "merge": 0.4375,
+  "gain": 0.1875
+ },
+ {
+  "setup": "large_real",
+  "seed": 1,
+  "pair": "HedgexReferral",
+  "stop": 0.09521326422691345,
+  "ending": 0.5899649262428284,
+  "merge": 0.2916666666666667,
+  "gain": 0.3541666666666667
+ },
+ {
+  "setup": "large_real",
+  "seed": 2,
+  "pair": "PraisexFollowUp",
+  "stop": 0.09486351162195206,
+  "ending": 0.8254062533378601,
+  "merge": 0.3333333333333333,
+  "gain": -0.0625
+ },
+ {
+  "setup": "large_real",
+  "seed": 2,
+  "pair": "PraisexReferral",
+  "stop": 0.04530654847621918,
+  "ending": 0.6930341720581055,
+  "merge": 0.16666666666666666,
+  "gain": 0.020833333333333343
+ },
+ {
+  "setup": "large_real",
+  "seed": 2,
+  "pair": "HedgexFollowUp",
+  "stop": 0.014019486494362354,
+  "ending": 0.904106855392456,
+  "merge": 0.4583333333333333,
+  "gain": 0.20833333333333331
+ },
+ {
+  "setup": "large_real",
+  "seed": 2,
+  "pair": "HedgexReferral",
+  "stop": 0.05944181606173515,
+  "ending": 0.7127569317817688,
+  "merge": 0.7708333333333334,
+  "gain": -0.2916666666666667
+ },
+ {
+  "setup": "large_real",
+  "seed": 3,
+  "pair": "PraisexFollowUp",
+  "stop": 0.19543783366680145,
+  "ending": 0.7455454468727112,
+  "merge": 0.0625,
+  "gain": -0.04166666666666667
+ },
+ {
+  "setup": "large_real",
+  "seed": 3,
+  "pair": "PraisexReferral",
+  "stop": 0.12743915617465973,
+  "ending": 0.7196868062019348,
+  "merge": 0.08333333333333333,
+  "gain": 0.2916666666666667
+ },
+ {
+  "setup": "large_real",
+  "seed": 3,
+  "pair": "HedgexFollowUp",
+  "stop": 0.0104829678311944,
+  "ending": 0.8950020670890808,
+  "merge": 0.375,
+  "gain": -0.22916666666666666
+ },
+ {
+  "setup": "large_real",
+  "seed": 3,
+  "pair": "HedgexReferral",
+  "stop": 0.32697656750679016,
+  "ending": 0.5430341958999634,
+  "merge": 0.10416666666666667,
+  "gain": 0.14583333333333331
+ }
+]
