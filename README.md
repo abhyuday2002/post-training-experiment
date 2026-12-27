@@ -171,4 +171,6 @@ done; done
 python src/swap_score.py predict && python src/swap_score.py check && python src/swap_figure.py
 ```
 
+Released under the [MIT License](LICENSE).
+
 Built with AI assistance (Claude Code).
